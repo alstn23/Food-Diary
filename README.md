@@ -1,186 +1,183 @@
 # 🍽️ Calorie Lens
 
-> 사진 한 장으로 식단을 기록하는 스마트 식단 관리 웹 앱
-
-카카오 소셜 로그인으로 간편하게 시작하고, 식사 사진을 업로드해 아침·점심·저녁·간식을 날짜별로 관리할 수 있습니다.
-
----
-
-## 📸 주요 기능
-
-- **카카오 소셜 로그인** — 별도 회원가입 없이 카카오 계정으로 즉시 시작
-- **식단 기록** — 식사 사진 업로드 + 아침 / 점심 / 저녁 / 간식 분류
-- **날짜별 조회** — 주간 바 및 달력 모달로 과거 식단 탐색
-- **식단 삭제** — 잘못 기록한 식단 개별 삭제
-- **음식 검색 API** — 공공 데이터 포털 식품 영양성분 DB 연동
-- **친구 피드** *(DB 구조 준비됨)* — 친구의 식단 피드 조회
+식사 사진을 기록하고 친구들과 공유하는 PHP 기반 식단 기록 웹 애플리케이션입니다.  
+카카오 소셜 로그인을 지원하며, 공유방을 통해 친구들과 함께 식단을 확인할 수 있습니다.
 
 ---
 
-## 🛠️ 기술 스택
+## 📌 주요 기능
 
-| 구분 | 사용 기술 |
-|------|-----------|
-| Backend | PHP 8.x (MVC 패턴) |
-| Database | MySQL (PDO) |
-| Frontend | Tailwind CSS CDN |
-| 인증 | Kakao OAuth 2.0 |
-| 외부 API | 공공데이터포털 식품영양성분 DB |
-| 파일 업로드 | PHP 내장 파일 처리 |
+- **카카오 소셜 로그인** — 카카오 OAuth2를 통한 간편 로그인 및 자동 회원가입
+- **식사 기록** — 아침 / 점심 / 저녁별 식사 사진 업로드 및 기록 (하루 각 1회)
+- **앨범** — 날짜별로 내 식사 기록을 사진 앨범 형태로 조회
+- **공유방** — 초대 코드 기반으로 친구와 함께하는 공유방 생성 및 참여
+- **피드** — 공유방에 공유된 친구들의 식사 사진 모아보기
+- **프로필 설정** — 프로필 이미지 변경
 
 ---
 
-## 📁 프로젝트 구조
+## 🗂️ 프로젝트 구조
 
 ```
-project-root/
-├── index.php                  # 라우터 (진입점)
+├── index.php                  # 라우터 (프론트 컨트롤러)
+├── config.php                 # DB / 카카오 API 설정 (직접 생성 필요)
+├── config.example.php         # 설정 파일 예시
 ├── controllers/
-│   ├── AuthController.php     # 카카오 OAuth 처리
-│   ├── MainController.php     # 메인 홈 / 로그아웃
-│   ├── RecordController.php   # 식단 기록 / 삭제
-│   ├── UserController.php     # 회원가입 (이메일)
-│   └── ApiController.php     # 음식 검색 API 프록시
+│   ├── AuthController.php     # 카카오 OAuth 콜백 처리
+│   ├── MainController.php     # 메인 페이지 / 로그아웃
+│   ├── RecordController.php   # 식사 기록 / 삭제 / 공유
+│   ├── FriendController.php   # 공유방 생성 / 참여 / 조회
+│   ├── AlbumController.php    # 앨범 조회
+│   ├── FeedController.php     # 피드 조회
+│   └── UserController.php     # 프로필 설정
 ├── models/
-│   ├── Database.php           # PDO 연결
-│   ├── Meal.php               # 식단 CRUD
-│   └── User.php               # 유저 / 친구 관리
-├── views/
-│   ├── login.php              # 로그인 페이지
-│   ├── main.php               # 홈 (식단 목록 + 달력)
-│   ├── record.php             # 식단 기록 폼
-│   └── register.php          # 회원가입 페이지
-└── uploads/                   # 업로드된 식사 사진 저장 디렉토리
+│   ├── Database.php           # PDO DB 연결
+│   ├── Meal.php               # 식사 데이터 CRUD
+│   ├── Room.php               # 공유방 / 멤버 관리
+│   └── User.php               # 유저 조회 / 수정
+├── views/                     # PHP 뷰 파일
+└── uploads/
+    └── profiles/              # 업로드된 프로필 이미지 저장
 ```
 
 ---
 
 ## ⚙️ 설치 및 실행
 
+### 요구 사항
+
+- PHP 8.0 이상
+- MySQL 5.7 이상
+- PHP `curl`, `pdo_mysql` 확장 모듈 활성화
+
 ### 1. 저장소 클론
 
 ```bash
-git clone https://github.com/your-username/calorie-lens.git
+git clone https://github.com/YOUR_USERNAME/calorie-lens.git
 cd calorie-lens
 ```
 
-### 2. 데이터베이스 설정
+### 2. 설정 파일 생성
 
-MySQL에서 데이터베이스를 생성하고 아래 테이블을 만드세요.
+```bash
+cp config.example.php config.php
+```
+
+`config.php`를 열어 아래 항목을 채워주세요.
+
+```php
+define('DB_HOST', '127.0.0.1');
+define('DB_NAME', 'calorie_lens');
+define('DB_USER', 'YOUR_DB_USERNAME');
+define('DB_PASS', 'YOUR_DB_PASSWORD');
+
+define('KAKAO_CLIENT_ID', 'YOUR_KAKAO_REST_API_KEY');
+define('KAKAO_REDIRECT_URI', 'http://localhost:8000/auth/kakao');
+```
+
+### 3. 데이터베이스 세팅
+
+MySQL에서 아래 테이블을 생성합니다.
 
 ```sql
+CREATE DATABASE calorie_lens CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE calorie_lens;
+
 CREATE TABLE users (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    kakao_id    VARCHAR(50)  UNIQUE,
-    email       VARCHAR(100) UNIQUE,
-    password    VARCHAR(255),
-    username    VARCHAR(50)  NOT NULL,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    kakao_id VARCHAR(50) UNIQUE NOT NULL,
+    username VARCHAR(100) NOT NULL,
+    profile_image_path VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE meals (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    user_id     INT NOT NULL,
-    image_path  VARCHAR(255),
-    meal_type   ENUM('breakfast','lunch','dinner','snack') NOT NULL,
-    calories    FLOAT DEFAULT 0,
-    carbs       FLOAT DEFAULT 0,
-    protein     FLOAT DEFAULT 0,
-    fat         FLOAT DEFAULT 0,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    image_path VARCHAR(255) DEFAULT NULL,
+    meal_type ENUM('breakfast', 'lunch', 'dinner', 'snack') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE friends (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    user_id     INT NOT NULL,
-    friend_id   INT NOT NULL,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id)   REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
+CREATE TABLE rooms (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    invite_code VARCHAR(50) UNIQUE NOT NULL,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES users(id)
 );
-```
 
-### 3. 환경 설정
+CREATE TABLE room_members (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    user_id INT NOT NULL,
+    nickname VARCHAR(100) DEFAULT NULL,
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (room_id) REFERENCES rooms(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
 
-`models/Database.php`를 열고 DB 접속 정보를 수정하세요.
-
-```php
-private $host     = '127.0.0.1';
-private $db_name  = 'your_db_name';      // ← 변경
-private $username = 'your_db_user';      // ← 변경
-private $password = 'your_db_password';  // ← 변경
+CREATE TABLE meal_shares (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    meal_id INT NOT NULL,
+    room_id INT NOT NULL,
+    shared_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (meal_id) REFERENCES meals(id),
+    FOREIGN KEY (room_id) REFERENCES rooms(id)
+);
 ```
 
 ### 4. 카카오 앱 설정
 
-[Kakao Developers](https://developers.kakao.com/)에서 앱을 생성한 뒤:
+[Kakao Developers](https://developers.kakao.com)에서 애플리케이션을 등록하고, **REST API 키**를 `config.php`에 입력합니다.  
+카카오 앱의 **Redirect URI**에 아래 주소를 등록해주세요.
 
-1. **플랫폼 > Web** — 사이트 도메인 등록 (예: `http://localhost:8000`)
-2. **카카오 로그인 > Redirect URI** 등록: `http://localhost:8000/auth/kakao`
-3. **동의항목** — 닉네임 필수 동의 설정
-
-이후 아래 두 곳에 REST API 키를 입력하세요.
-
-```php
-// controllers/AuthController.php
-private $client_id = 'YOUR_KAKAO_REST_API_KEY';
-
-// views/login.php (href 속성 내 client_id 파라미터)
-client_id=YOUR_KAKAO_REST_API_KEY
+```
+http://localhost:8000/auth/kakao
 ```
 
-### 5. 공공데이터포털 API 설정 *(선택)*
-
-[공공데이터포털](https://www.data.go.kr/)에서 **식품영양성분 DB** API 키를 발급받아 입력하세요.
-
-```php
-// controllers/ApiController.php
-$api_key = 'YOUR_PUBLIC_DATA_API_KEY';
-```
-
-### 6. uploads 디렉토리 권한 설정
+### 5. 서버 실행
 
 ```bash
-mkdir -p uploads
-chmod 755 uploads
-```
-
-### 7. 서버 실행
-
-```bash
-# PHP 내장 서버 (개발용)
 php -S localhost:8000
-
-# 또는 Apache/Nginx + PHP-FPM 환경에서 document root를 프로젝트 루트로 지정
 ```
 
-브라우저에서 `http://localhost:8000` 접속 후 카카오로 시작하기를 누르면 됩니다.
+브라우저에서 `http://localhost:8000` 으로 접속합니다.
 
 ---
 
-## 🔗 API 엔드포인트
+## 🔗 라우팅 구조
 
-| Method | URL | 설명 |
-|--------|-----|------|
-| GET | `/` | 홈 (오늘 또는 날짜별 식단) |
-| GET | `/login` | 로그인 페이지 |
-| GET | `/auth/kakao` | 카카오 OAuth 콜백 |
-| GET | `/logout` | 로그아웃 |
-| GET/POST | `/record` | 식단 기록 페이지 / 저장 |
-| POST | `/delete-meal` | 식단 삭제 |
-| GET | `/api/search?query=검색어` | 음식 영양 정보 검색 |
+| URI | 메서드 | 설명 |
+|---|---|---|
+| `/` | GET | 메인 (오늘의 식사 조회) |
+| `/login` | GET | 로그인 페이지 |
+| `/auth/kakao` | GET | 카카오 OAuth 콜백 |
+| `/logout` | GET | 로그아웃 |
+| `/record` | GET / POST | 식사 기록 |
+| `/delete-meal` | POST | 식사 삭제 |
+| `/share` | GET / POST | 식사 공유방에 공유 |
+| `/album` | GET | 내 식사 앨범 |
+| `/feed` | GET | 친구 피드 |
+| `/friends` | GET | 공유방 목록 |
+| `/create-room` | POST | 공유방 생성 |
+| `/join` | GET / POST | 초대 코드로 공유방 참여 |
+| `/room` | GET | 공유방 상세 조회 |
+| `/settings` | GET / POST | 프로필 설정 |
 
 ---
 
-## 🚧 알려진 제한 사항 / 향후 개선 예정
+## 🛠️ 기술 스택
 
-- 현재 음식 검색 결과가 식단에 자동 반영되지 않음 (영양소 수동 연동 필요)
-- 친구 추가 UI 미구현 (DB 테이블만 준비됨)
-- 이메일/비밀번호 회원가입 라우트가 `index.php`에 미등록
+- **Backend** — PHP 8 (MVC 패턴, 프론트 컨트롤러)
+- **Database** — MySQL + PDO
+- **Auth** — 카카오 OAuth 2.0
+- **Frontend** — PHP 뷰 템플릿
 
 ---
 
-## 📄 라이선스
+## 📝 라이선스
 
-This project is licensed under the MIT License.
+This project is for personal/educational use.
