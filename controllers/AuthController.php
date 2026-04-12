@@ -2,9 +2,6 @@
 require_once __DIR__ . '/../models/User.php';
 
 class AuthController {
-    private $client_id = 'YOUR_KAKAO_REST_API_KEY';
-    private $redirect_uri = 'http://localhost:8000/auth/kakao';
-
     public function kakaoCallback() {
         $code = $_GET['code'] ?? '';
 
@@ -16,8 +13,8 @@ class AuthController {
         $token_url = "https://kauth.kakao.com/oauth/token";
         $data = [
             'grant_type' => 'authorization_code',
-            'client_id' => $this->client_id,
-            'redirect_uri' => $this->redirect_uri,
+            'client_id' => KAKAO_CLIENT_ID,
+            'redirect_uri' => KAKAO_REDIRECT_URI,
             'code' => $code
         ];
 

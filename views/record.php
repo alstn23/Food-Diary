@@ -12,6 +12,17 @@ $is_dinner_recorded = in_array('dinner', $recorded_types);
     <title>식단 기록하기</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+<style>
+    /* 스크롤바 숨기기 (Chrome, Safari, Opera) */
+    ::-webkit-scrollbar {
+        display: none;
+    }
+    /* 스크롤바 숨기기 (IE, Edge, Firefox) */
+    html, body {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+</style>
 <body class="bg-gray-50 font-sans min-h-screen pb-20">
     <nav class="bg-white shadow-sm border-b border-gray-200">
         <div class="max-w-2xl mx-auto px-4 py-3 flex items-center">

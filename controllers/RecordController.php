@@ -34,9 +34,17 @@ class RecordController {
                 }
             }
 
-            $mealModel->saveMeal($user_id, $image_path, $meal_type);
+            $meal_id = $mealModel->saveMeal($user_id, $image_path, $meal_type);
 
-            header("Location: /");
+            require_once __DIR__ . '/../models/Room.php';
+            $roomModel = new Room();
+            $rooms = $roomModel->getUserRooms($user_id);
+
+            if (count($rooms) > 0) {
+                header("Location: /share?meal_id=" . $meal_id);
+            } else {
+                header("Location: /");
+            }
             exit;
         }
 
@@ -44,6 +52,41 @@ class RecordController {
         $recorded_types = array_column($today_meals, 'meal_type');
 
         require_once __DIR__ . '/../views/record.php';
+    }
+
+    public function share() {
+        session_start();
+        if (!isset($_SESSION['user_id'])) {
+            header("Location: /login");
+            exit;
+        }
+
+        $user_id = $_SESSION['user_id'];
+        $meal_id = $_GET['meal_id'] ?? null;
+
+        if (!$meal_id) {
+            header("Location: /");
+            exit;
+        }
+
+        require_once __DIR__ . '/../models/Room.php';
+        $roomModel = new Room();
+        $rooms = $roomModel->getUserRooms($user_id);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $room_id = $_POST['room_id'] ?? null;
+            
+            if ($room_id && $room_id !== 'none') {
+                require_once __DIR__ . '/../models/Meal.php';
+                $mealModel = new Meal();
+                $mealModel->shareMealToRoom($meal_id, $room_id);
+            }
+            
+            header("Location: /");
+            exit;
+        }
+
+        require_once __DIR__ . '/../views/share.php';
     }
 
     public function delete() {

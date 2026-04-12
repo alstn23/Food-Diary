@@ -10,7 +10,7 @@
     <div class="bg-white p-10 rounded-xl shadow-lg text-center max-w-sm w-full">
         <h1 class="text-3xl font-bold text-gray-800 mb-6">Calorie Lens</h1>
         <p class="text-gray-500 mb-8">당신의 식단을 스마트하게 기록하세요</p>
-        <a href="https://kauth.kakao.com/oauth/authorize?client_id=YOUR_KAKAO_REST_API_KEY&redirect_uri=http://localhost:8000/auth/kakao&response_type=code" 
+        <a href="https://kauth.kakao.com/oauth/authorize?client_id=<?= htmlspecialchars(KAKAO_CLIENT_ID) ?>&redirect_uri=<?= urlencode(KAKAO_REDIRECT_URI) ?>&response_type=code" 
            class="flex items-center justify-center w-full bg-[#FEE500] hover:bg-[#F4DC00] text-black font-semibold py-3 px-4 rounded-lg transition duration-200">
             카카오로 시작하기
         </a>
